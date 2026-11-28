@@ -9,9 +9,8 @@
 <!-- ============================================================
      BigStar — Single-file landing page (Hebrew / RTL)
      Domain: 5starsnet.com
-     >>> לפני העלאה: עדכנו את מספר הוואטסאפ והמייל בקובץ <<<
-        - חפשו:  CONTACT_PHONE   (מספר וואטסאפ, פורמט בינלאומי בלי + ובלי 0)
-        - חפשו:  CONTACT_EMAIL
+     >>> לפני העלאה: עדכנו את כתובת המייל בקובץ <<<
+        - חפשו:  CONTACT_EMAIL   (כל הפניות מהאתר נשלחות לכתובת הזו)
      ============================================================ -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -482,9 +481,8 @@ footer{border-top:1px solid var(--line);padding:46px 0 34px;background:var(--bg)
       <h2>מוכנים להצטרף<br>ל<span class="grad-gold">מהפכה הלוגיסטית?</span></h2>
       <p>השאירו פרטים ונחזור אליכם להדגמה אישית — נראה לכם איך ביג סטאר חוסכת לכם זמן, כסף וכאב ראש כבר מהשבוע הראשון.</p>
       <div class="cinfo">
-        <!-- עדכנו את הקישורים האלה: CONTACT_PHONE / CONTACT_EMAIL -->
-        <a id="waLink" href="#"><span class="ic">💬</span><span>וואטסאפ: שלחו לנו הודעה</span></a>
-        <a id="mailLink" href="#"><span class="ic">✉️</span><span>info@5starsnet.com</span></a>
+        <!-- כל הפניות נשלחות למייל: CONTACT_EMAIL -->
+        <a id="mailLink" href="mailto:office@5starsnet.com"><span class="ic">✉️</span><span dir="ltr">office@5starsnet.com</span></a>
         <div><span class="ic">🌐</span><span>5starsnet.com</span></div>
       </div>
     </div>
@@ -506,8 +504,9 @@ footer{border-top:1px solid var(--line);padding:46px 0 34px;background:var(--bg)
         <label for="msg">איך נוכל לעזור?</label>
         <textarea id="msg" name="msg" placeholder="ספרו לנו בקצרה על העסק והצרכים שלכם..."></textarea>
       </div>
-      <button type="submit" class="btn btn-gold">שליחה בוואטסאפ &rarr;</button>
-      <p class="form-note">בלחיצה על שליחה תיפתח שיחת וואטסאפ עם הפרטים שמילאתם.</p>
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+      <button type="submit" id="sendBtn" class="btn btn-gold">שליחה &rarr;</button>
+      <p class="form-note" id="formNote">הפרטים יישלחו אלינו למייל ונחזור אליכם בהקדם.</p>
     </form>
   </div>
 </section>
@@ -531,11 +530,9 @@ footer{border-top:1px solid var(--line);padding:46px 0 34px;background:var(--bg)
 
 <script>
 /* ===== CONTACT DETAILS — עדכנו כאן ===== */
-const CONTACT_PHONE = "972500000000";          // מספר וואטסאפ בפורמט בינלאומי (972 + מספר בלי 0 מוביל)
-const CONTACT_EMAIL = "info@5starsnet.com";    // כתובת המייל לקבלת פניות
+const CONTACT_EMAIL = "office@5starsnet.com";  // כל הפניות מהאתר נשלחות לכתובת הזו
 
 /* wire up contact links */
-document.getElementById('waLink').href = "https://wa.me/" + CONTACT_PHONE;
 const mailLink = document.getElementById('mailLink');
 mailLink.href = "mailto:" + CONTACT_EMAIL;
 mailLink.querySelector('span:last-child').textContent = CONTACT_EMAIL;
@@ -546,21 +543,43 @@ const menu = document.getElementById('menu');
 burger.addEventListener('click', () => menu.classList.toggle('open'));
 menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
 
-/* contact form -> WhatsApp (fallback to mail if no phone set) */
-document.getElementById('contactForm').addEventListener('submit', function(e){
+/* contact form -> email (office@5starsnet.com) via FormSubmit; falls back to the visitor's mail app */
+document.getElementById('contactForm').addEventListener('submit', async function(e){
   e.preventDefault();
+  const form = this;
+  if (form._honey.value) return; // spam bot
   const name = document.getElementById('name').value.trim();
   const phone = document.getElementById('phone').value.trim();
   const company = document.getElementById('company').value.trim();
   const msg = document.getElementById('msg').value.trim();
   if(!name || !phone){ alert('נא למלא שם וטלפון'); return; }
-  const text =
-    `שלום ביג סטאר! 👋%0A` +
-    `שם: ${name}%0A` +
-    `טלפון: ${phone}%0A` +
-    (company ? `חברה/תפקיד: ${company}%0A` : '') +
-    (msg ? `הודעה: ${msg}` : '');
-  window.open("https://wa.me/" + CONTACT_PHONE + "?text=" + text, "_blank");
+
+  const btn = document.getElementById('sendBtn');
+  const note = document.getElementById('formNote');
+  const subject = 'פנייה חדשה מהאתר — ' + name;
+  btn.disabled = true; btn.textContent = 'שולח...';
+
+  try {
+    const res = await fetch('https://formsubmit.co/ajax/' + CONTACT_EMAIL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        'שם': name, 'טלפון': phone, 'חברה / תפקיד': company || '-', 'הודעה': msg || '-',
+        _subject: subject, _template: 'table', _captcha: 'false'
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || String(data.success) === 'false') throw new Error('send failed');
+    form.reset();
+    note.textContent = 'תודה! הפנייה נשלחה ונחזור אליכם בהקדם.';
+    btn.textContent = 'נשלח ✓';
+  } catch (err) {
+    const body = `שם: ${name}\nטלפון: ${phone}\n` +
+      (company ? `חברה/תפקיד: ${company}\n` : '') + (msg ? `הודעה: ${msg}` : '');
+    window.location.href = 'mailto:' + CONTACT_EMAIL +
+      '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    btn.disabled = false; btn.textContent = 'שליחה →';
+  }
 });
 
 /* scroll reveal */
