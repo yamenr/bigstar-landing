@@ -543,7 +543,7 @@ const menu = document.getElementById('menu');
 burger.addEventListener('click', () => menu.classList.toggle('open'));
 menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
 
-/* contact form -> email (office@5starsnet.com) via FormSubmit; falls back to the visitor's mail app */
+/* contact form -> email (office@5starsnet.com) via FormSubmit (no mail-app fallback) */
 document.getElementById('contactForm').addEventListener('submit', async function(e){
   e.preventDefault();
   const form = this;
@@ -569,15 +569,13 @@ document.getElementById('contactForm').addEventListener('submit', async function
       })
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || String(data.success) === 'false') throw new Error('send failed');
+    if (!res.ok || String(data.success) === 'false') throw new Error(data.message || 'send failed');
     form.reset();
     note.textContent = 'תודה! הפנייה נשלחה ונחזור אליכם בהקדם.';
     btn.textContent = 'נשלח ✓';
   } catch (err) {
-    const body = `שם: ${name}\nטלפון: ${phone}\n` +
-      (company ? `חברה/תפקיד: ${company}\n` : '') + (msg ? `הודעה: ${msg}` : '');
-    window.location.href = 'mailto:' + CONTACT_EMAIL +
-      '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    console.error('FormSubmit error', err);
+    note.textContent = 'השליחה לא הצליחה כרגע. נסו שוב בעוד רגע, או כתבו לנו ישירות: ' + CONTACT_EMAIL;
     btn.disabled = false; btn.textContent = 'שליחה →';
   }
 });
