@@ -299,4 +299,4 @@ details p{margin:8px 0 0!important}
 .hero-logo canvas{position:absolute;left:-28%;top:-30%;width:156%;height:160%;pointer-events:none}
 .brand{position:relative}
 .brand canvas{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);pointer-events:none}
-@media(max-width:900px){.hero{padding-top:44px}.hero-logo{margin-bottom:34px}}
+@media(max-width:960px){.hero-visual{display:contents}.hero-logo{order:-1;margin:0 auto}.hero{padding-top:52px}.hero-inner{gap:38px}.float-card{width:100%;max-width:460px;margin:0 auto}}
