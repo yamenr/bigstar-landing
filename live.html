@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 Star Net — מרכז הבקרה</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#081020">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="live.css?v=1">
+</head>
+<body>
+<div id="stage"><canvas id="base" aria-hidden="true"></canvas><canvas id="fx" role="img"></canvas></div>
+
+<header>
+  <a class="brand" href="index.html"><img src="logo.png" alt="5 Star Net" width="636" height="426"></a>
+  <h1 data-t="title"></h1>
+  <p class="sim"><i></i><span data-t="sim"></span></p>
+  <div class="clock"><b id="clock" dir="ltr"></b><span data-t="clock"></span></div>
+  <div class="tools">
+    <button id="view" type="button"></button>
+    <button id="lang" type="button"></button>
+    <button id="full" type="button" data-t="full"></button>
+  </div>
+</header>
+
+<main>
+  <section class="col a">
+    <div class="panel kpis" id="kpis"></div>
+    <div class="panel grow"><h2 data-t="active"></h2><div id="orders"></div></div>
+  </section>
+  <section class="mid">
+    <div id="free"></div>
+    <div class="panel foot">
+      <div class="fleet"><h2 data-t="fleet"></h2><div id="bar"></div><div id="legend"></div></div>
+      <div class="hours"><h2 data-t="hours"></h2><div id="hours"></div></div>
+    </div>
+  </section>
+  <section class="col b">
+    <div class="panel track" id="track"></div>
+    <div class="panel grow"><h2 data-t="log"></h2><div id="log"></div></div>
+  </section>
+</main>
+<script src="live-geo.js?v=1"></script>
+<script src="live-sim.js?v=1"></script>
+<script src="live.js?v=1"></script>
+</body>
+</html>
